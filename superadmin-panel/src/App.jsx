@@ -20,6 +20,8 @@ import GlobalFinancialDashboard from './pages/GlobalFinancialDashboard';
 import ActivityLogs from './pages/system/ActivityLogs';
 import AuditLogs from './pages/system/AuditLogs';
 import ApiLogs from './pages/system/ApiLogs';
+import ProfilePage from './pages/settings/ProfilePage';
+import PlatformSettings from './pages/settings/PlatformSettings';
 
 // Main Application Component
 function App() {
@@ -64,8 +66,8 @@ function App() {
             <Route path="/system/api-logs" element={<ApiLogs />} />
             
             {/* Settings */}
-            <Route path="/settings/profile" element={<Placeholder title="User Profile" icon="User" />} />
-            <Route path="/settings/platform" element={<Placeholder title="Platform Settings" icon="Settings" />} />
+            <Route path="/settings/profile" element={<ProfilePage />} />
+            <Route path="/settings/platform" element={<PlatformSettings />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

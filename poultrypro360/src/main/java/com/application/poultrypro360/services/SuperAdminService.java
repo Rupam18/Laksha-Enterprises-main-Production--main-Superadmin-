@@ -26,4 +26,5 @@ public interface SuperAdminService {
     List<Map<String, Object>> getFinancialSales();
     List<Map<String, Object>> getFinancialExpenses();
     List<Map<String, Object>> getFinancialProfit();
+    void createCompany(Map<String, Object> data);
 }

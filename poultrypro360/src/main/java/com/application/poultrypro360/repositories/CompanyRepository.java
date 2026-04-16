@@ -13,4 +13,6 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     @org.springframework.data.jpa.repository.Query("SELECT new map(CAST(FUNCTION('date_trunc', 'week', c.createdAt) AS string) as week, COUNT(c) as count) FROM Company c WHERE c.createdAt >= :since GROUP BY FUNCTION('date_trunc', 'week', c.createdAt) ORDER BY FUNCTION('date_trunc', 'week', c.createdAt)")
     List<Map<String, Object>> calculateWeeklyGrowth(java.time.LocalDateTime since);
+
+    boolean existsByEmail(String email);
 }

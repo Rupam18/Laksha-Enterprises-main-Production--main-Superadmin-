@@ -9,6 +9,7 @@ import com.application.poultrypro360.exceptions.BusinessException;
 import com.application.poultrypro360.exceptions.ResourceNotFoundException;
 import com.application.poultrypro360.mappers.UserMapper;
 import com.application.poultrypro360.repositories.UserRepository;
+import com.application.poultrypro360.repositories.CompanyRepository;
 import com.application.poultrypro360.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final CompanyRepository companyRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
@@ -264,6 +266,14 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "username", username));
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
+
+        // Also update company activity
+        if (user.getCompany() != null) {
+            com.application.poultrypro360.entities.Company company = user.getCompany();
+            company.setLastActiveAt(LocalDateTime.now());
+            companyRepository.save(company);
+            log.debug("Updated lastActiveAt for company: {}", company.getName());
+        }
     }
 
     @Override

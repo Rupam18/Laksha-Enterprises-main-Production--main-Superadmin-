@@ -8,12 +8,11 @@ import com.application.poultrypro360.services.SuperAdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/api/superadmin")
@@ -105,5 +104,18 @@ public class SuperAdminController {
     @GetMapping("/financials/profit")
     public ResponseEntity<List<Map<String, Object>>> getFinancialProfit() {
         return ResponseEntity.ok(superAdminService.getFinancialProfit());
+    }
+
+    @PostMapping("/companies")
+    public ResponseEntity<?> createCompany(@RequestBody Map<String, Object> body) {
+        try {
+            superAdminService.createCompany(body);
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Company and Admin owner successfully created.");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            e.printStackTrace(); // 🔥 MUST ADD AS PER USER INSTRUCTIONS
+            throw e; // Let GlobalExceptionHandler handle the API response
+        }
     }
 }

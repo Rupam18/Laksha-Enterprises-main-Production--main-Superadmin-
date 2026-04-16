@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, Search, Filter, Loader2, AlertCircle, Plus } from 'lucide-react';
 import api from '../services/api';
+import AddCompanyModal from '../components/companies/AddCompanyModal';
 
 const Companies = ({ filter }) => {
   const [companies, setCompanies] = useState([]);
@@ -8,6 +9,9 @@ const Companies = ({ filter }) => {
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState(filter || 'ALL');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     if (filter) {
@@ -44,6 +48,27 @@ const Companies = ({ filter }) => {
     }
   };
 
+  const handleCreateCompany = async (formData) => {
+    try {
+      setIsSubmitting(true);
+      setError('');
+      await api.post('/companies', formData);
+      setSuccessMessage('Company and Admin successfully created!');
+      setIsModalOpen(false);
+      fetchCompanies(); // Refresh list
+      
+      // Clear success message after 5 seconds
+      setTimeout(() => setSuccessMessage(''), 5000);
+    } catch (err) {
+      console.error('Failed to create company:', err);
+      // Backend returns ApiResponse wrapper, so error message is in responseMessage
+      const errorMsg = err.response?.data?.responseMessage || err.response?.data?.message || 'Failed to create company. Email might already exist.';
+      setError(errorMsg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const filteredCompanies = companies.filter(company => {
     const matchesSearch = company.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           company.email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -65,11 +90,21 @@ const Companies = ({ filter }) => {
           <p className="text-slate-500 text-sm mt-1">View and manage all registered companies</p>
         </div>
         
-        <button className="bg-amber-500 hover:bg-amber-600 text-white font-medium py-2.5 px-4 rounded-xl transition-all shadow-sm flex items-center gap-2">
-          <Plus className="w-4 h-4" />
-          Add Company
+        <button 
+          onClick={() => setIsModalOpen(true)}
+          className="bg-amber-500 hover:bg-amber-600 text-white font-black py-2.5 px-6 rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95 flex items-center gap-2 group"
+        >
+          <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
+          Add Company Instance
         </button>
       </div>
+
+      {successMessage && (
+        <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-emerald-600 text-sm font-bold flex items-center justify-between animate-in slide-in-from-top duration-300">
+           <span>{successMessage}</span>
+           <button onClick={() => setSuccessMessage('')} className="text-xs uppercase font-black opacity-50 hover:opacity-100">Dismiss</button>
+        </div>
+      )}
 
       {/* Filters & Search Bar */}
       <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-4 justify-between">
@@ -181,6 +216,14 @@ const Companies = ({ filter }) => {
           </div>
         </div>
       </div>
+
+      <AddCompanyModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSubmit={handleCreateCompany}
+        isSubmitting={isSubmitting}
+        error={error}
+      />
     </div>
   );
 };

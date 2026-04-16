@@ -187,6 +187,52 @@ public class DataInitializer implements CommandLineRunner {
         // --- SAMPLE DATA FOR ANALYTICS ---
         seedAnalyticsData();
         seedLogsData();
+        seedPlatformSettings();
+    }
+
+    private void seedPlatformSettings() {
+        try {
+            log.info("Ensuring platform settings table exists and seeding default data...");
+            
+            jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS platform_settings (
+                    id SERIAL PRIMARY KEY,
+                    platform_name VARCHAR(255),
+                    support_email VARCHAR(255),
+                    support_phone VARCHAR(50),
+                    logo_url TEXT,
+                    primary_color VARCHAR(10),
+                    currency VARCHAR(10),
+                    tax_percentage DECIMAL,
+                    password_min_length INT DEFAULT 8,
+                    session_timeout INT DEFAULT 60,
+                    enable_analytics BOOLEAN DEFAULT true,
+                    enable_subscriptions BOOLEAN DEFAULT true,
+                    enable_logs BOOLEAN DEFAULT true,
+                    enable_multi_tenant BOOLEAN DEFAULT true,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """);
+
+            Integer settingsCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM platform_settings", Integer.class);
+            if (settingsCount != null && settingsCount == 0) {
+                jdbcTemplate.execute("""
+                    INSERT INTO platform_settings (
+                        platform_name, support_email, support_phone, 
+                        currency, tax_percentage, primary_color, 
+                        enable_analytics, enable_subscriptions, 
+                        enable_logs, enable_multi_tenant
+                    ) VALUES (
+                        'PoultryPro360', 'support@poultrypro360.com', '9999999999', 
+                        'INR', 18, '#F59E0B', 
+                        true, true, true, true
+                    )
+                """);
+                log.info("Default platform settings seeded.");
+            }
+        } catch (Exception e) {
+            log.warn("Platform settings initialization failed: {}", e.getMessage());
+        }
     }
 
     private void seedLogsData() {
@@ -224,6 +270,12 @@ public class DataInitializer implements CommandLineRunner {
                 jdbcTemplate.execute("""
                     INSERT INTO activity_logs (user_id, action, entity, status, ip_address)
                     SELECT id, 'LOGIN', 'USER', 'SUCCESS', '127.0.0.1' FROM users LIMIT 10
+                """);
+            } else {
+                // Ensure at least some LOGIN actions exist for the summary
+                jdbcTemplate.execute("""
+                    INSERT INTO activity_logs (user_id, action, entity, status, ip_address)
+                    SELECT id, 'LOGIN', 'USER', 'SUCCESS', '127.0.0.1' FROM users WHERE role = 'SUPER_ADMIN' LIMIT 5
                 """);
             }
 

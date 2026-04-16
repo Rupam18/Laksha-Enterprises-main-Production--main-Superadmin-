@@ -3,6 +3,7 @@ package com.application.poultrypro360.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
@@ -18,7 +19,7 @@ public class Company {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "company_name", nullable = false)
     private String name;
 
     @Column(name = "owner_name")
@@ -26,23 +27,6 @@ public class Company {
 
     @Column(unique = true)
     private String email;
-
-    private String phone;
-    
-    @Column(name = "farm_size")
-    private Double farmSize;
-
-    @Column(name = "bird_capacity")
-    private Integer birdCapacity;
-
-    @Column(name = "business_type")
-    private String businessType;
-
-    @Column(name = "subscription_plan")
-    private String subscriptionPlan;
-
-    @Column(name = "subscription_status")
-    private String subscriptionStatus;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

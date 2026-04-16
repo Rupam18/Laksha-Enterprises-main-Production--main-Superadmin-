@@ -4,6 +4,8 @@ import com.application.poultrypro360.dto.CompanyDTO;
 import com.application.poultrypro360.dto.UserDTO;
 import com.application.poultrypro360.entities.Company;
 import com.application.poultrypro360.entities.User;
+import com.application.poultrypro360.entities.Subscription;
+import com.application.poultrypro360.entities.UserRole;
 import com.application.poultrypro360.mappers.CompanyMapper;
 import com.application.poultrypro360.mappers.UserMapper;
 import com.application.poultrypro360.repositories.AuditLogRepository;
@@ -40,6 +42,7 @@ public class SuperAdminServiceImpl implements SuperAdminService {
     private final CompanyMapper companyMapper;
     private final UserMapper userMapper;
     private final JdbcTemplate jdbcTemplate;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     @Override
     public List<CompanyDTO> getAllCompanies() {
@@ -311,5 +314,91 @@ public class SuperAdminServiceImpl implements SuperAdminService {
             log.error("Error fetching financial profit", e);
             throw new RuntimeException("Failed to fetch financial profit: " + e.getMessage(), e);
         }
+    }
+
+    @Override
+    @Transactional
+    public void createCompany(Map<String, Object> data) {
+        log.info("Creating new company: {}", data.get("companyName"));
+
+        String companyEmail = (String) data.get("companyEmail");
+        String ownerEmail = (String) data.get("ownerEmail");
+
+        // 1. Validation
+        if (companyRepository.existsByEmail(companyEmail)) {
+            throw new IllegalArgumentException("A company with this email already exists.");
+        }
+        if (userRepository.existsByEmail(ownerEmail) || userRepository.existsByUsername(ownerEmail)) {
+            throw new IllegalArgumentException("The owner email/username is already in use by another account.");
+        }
+        
+        // 2. Create and Save Company
+        Company company = Company.builder()
+                .name((String) data.get("companyName"))
+                .email(companyEmail)
+                .ownerName((String) data.get("ownerName"))
+                .isActive(data.get("isActive") != null ? (Boolean) data.get("isActive") : true)
+                .createdAt(LocalDateTime.now()) // Explicitly set to avoid null constraint before commit
+                .build();
+        
+        log.info("Saving company entity...");
+        company = companyRepository.save(company);
+
+        // 3. Create and Save Admin User
+        log.info("Creating admin user for company: {}", company.getId());
+        String hashedPassword = passwordEncoder.encode((String) data.get("password"));
+        User admin = User.builder()
+                .username(ownerEmail)
+                .email(ownerEmail)
+                .password(hashedPassword)
+                .fullName((String) data.get("ownerName"))
+                .role(UserRole.ADMIN)
+                .company(company)
+                .isActive(true)
+                .isAccountNonExpired(true)
+                .isAccountNonLocked(true)
+                .isCredentialsNonExpired(true)
+                .createdBy("SYSTEM")
+                .createdAt(LocalDateTime.now())
+                .build();
+        
+        userRepository.save(admin);
+
+        // 4. Create and Save Initial Subscription
+        log.info("Creating subscription for company: {}", company.getId());
+        String planName = (String) data.get("plan");
+        Double price = 0.0;
+        try {
+            String priceStr = String.valueOf(data.getOrDefault("price", "999"));
+            price = Double.parseDouble(priceStr);
+        } catch (Exception e) {
+            price = planName.equalsIgnoreCase("FREE") ? 0.0 : 999.0;
+        }
+        
+        Subscription subscription = Subscription.builder()
+                .company(company)
+                .planName(planName)
+                .price(price)
+                .billingCycle("MONTHLY")
+                .status("ACTIVE")
+                .paymentStatus("PAID")
+                .startDate(LocalDateTime.now())
+                .endDate(LocalDateTime.now().plusMonths(1))
+                .createdAt(LocalDateTime.now())
+                .build();
+        
+        subscriptionRepository.save(subscription);
+
+        // 5. Log activity
+        try {
+            jdbcTemplate.update("""
+                INSERT INTO activity_logs (user_id, action, entity, status, ip_address)
+                VALUES ((SELECT id FROM users WHERE role = 'SUPER_ADMIN' LIMIT 1), 'CREATE', 'COMPANY', 'SUCCESS', '127.0.0.1')
+            """);
+        } catch (Exception e) {
+            log.warn("Activity log insertion failed (non-critical): {}", e.getMessage());
+        }
+        
+        log.info("Company and Admin user successfully created for: {}", company.getName());
     }
 }

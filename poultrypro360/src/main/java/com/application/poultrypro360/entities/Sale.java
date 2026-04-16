@@ -32,7 +32,7 @@ public class Sale {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "sale_date", nullable = false)
     private LocalDateTime saleDate;
 
     @CreationTimestamp

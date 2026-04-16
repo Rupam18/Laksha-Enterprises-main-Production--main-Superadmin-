@@ -13,12 +13,6 @@ public class CompanyDTO {
     private String name;
     private String ownerName;
     private String email;
-    private String phone;
-    private Double farmSize;
-    private Integer birdCapacity;
-    private String businessType;
-    private String subscriptionPlan;
-    private String subscriptionStatus;
     private LocalDateTime createdAt;
     private LocalDateTime lastActiveAt;
     private Boolean isActive;

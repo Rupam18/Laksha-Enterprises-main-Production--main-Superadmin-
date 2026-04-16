@@ -1,34 +1,11 @@
-import axios from 'axios';
+import axiosInstance from '../utils/axiosInstance';
 
-const api = axios.create({
-  baseURL: 'http://localhost:8080/api/superadmin',
-});
-
-// Add a request interceptor to include the token
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('sa_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-// Response interceptor for auth errors
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-      localStorage.removeItem('sa_token');
-      localStorage.removeItem('sa_user');
-      window.location.href = '/login';
-    }
-    return Promise.reject(error);
-  }
-);
+// Use the synchronized axios instance for all superadmin requests
+const api = {
+  get: (url, config) => axiosInstance.get(`/superadmin${url}`, config),
+  post: (url, data, config) => axiosInstance.post(`/superadmin${url}`, data, config),
+  put: (url, data, config) => axiosInstance.put(`/superadmin${url}`, data, config),
+  delete: (url, config) => axiosInstance.delete(`/superadmin${url}`, config),
+};
 
 export default api;
