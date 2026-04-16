@@ -1,0 +1,9 @@
+export { default as Dashboard } from './Dashboard';
+export { default as Purchase } from './Purchase';
+export { default as Sales } from './Sales';
+export { default as Vendors } from './Vendors';
+export { default as Customers } from './Customers';
+export { default as Expenses } from './Expenses';
+export { default as Reports } from './Reports';
+export { default as Login } from './Login';
+export { default as Profile } from './Profile';

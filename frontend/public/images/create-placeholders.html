@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Logo Placeholders</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logo-preview { 
+            display: inline-block; 
+            margin: 20px; 
+            text-align: center; 
+            border: 2px solid #e0e0e0; 
+            padding: 20px; 
+            border-radius: 10px;
+            background: white;
+        }
+        .logo { 
+            background: linear-gradient(135deg, #601e00, #8b4513); 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .square { width: 200px; height: 200px; font-size: 24px; }
+        .horizontal { width: 200px; height: 80px; font-size: 16px; }
+        .icon { width: 64px; height: 64px; font-size: 14px; }
+        .download-btn {
+            background: #601e00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .download-btn:hover { background: #8b4513; }
+        .instructions { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 PoultryPro360 Logo Placeholders</h1>
+        <p>Click the buttons below to download placeholder logos. Replace these with your actual logo files later.</p>
+        
+        <div class="logo-preview">
+            <h3>Square Logo</h3>
+            <div class="logo square" id="square-logo">PM</div>
+            <br>
+            <button class="download-btn" onclick="downloadLogo('square-logo', 'logo-square.png', 200, 200)">Download Square Logo</button>
+            <p><strong>File:</strong> logo-square.png<br><strong>Size:</strong> 200x200px</p>
+        </div>
+        
+        <div class="logo-preview">
+            <h3>Horizontal Logo</h3>
+            <div class="logo horizontal" id="horizontal-logo">PoultryPro360</div>
+            <br>
+            <button class="download-btn" onclick="downloadLogo('horizontal-logo', 'logo-horizontal.png', 200, 80)">Download Horizontal Logo</button>
+            <p><strong>File:</strong> logo-horizontal.png<br><strong>Size:</strong> 200x80px</p>
+        </div>
+        
+        <div class="logo-preview">
+            <h3>Icon Logo</h3>
+            <div class="logo icon" id="icon-logo">PM</div>
+            <br>
+            <button class="download-btn" onclick="downloadLogo('icon-logo', 'logo-icon.png', 64, 64)">Download Icon Logo</button>
+            <p><strong>File:</strong> logo-icon.png<br><strong>Size:</strong> 64x64px</p>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 Instructions:</h3>
+            <ol>
+                <li>Click each "Download" button above</li>
+                <li>Save the files with the exact names shown</li>
+                <li>Place them in: <code>frontend/public/images/</code></li>
+                <li>Refresh your application to see the logos</li>
+                <li>Replace these placeholders with your actual logo files when ready</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function downloadLogo(elementId, filename, width, height) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = width;
+            canvas.height = height;
+            
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, '#601e00');
+            gradient.addColorStop(1, '#8b4513');
+            
+            // Fill background
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            // Add text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${width/8}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const text = elementId === 'horizontal-logo' ? 'PoultryPro360' : 'PM';
+            ctx.fillText(text, width/2, height/2);
+            
+            // Download
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html>

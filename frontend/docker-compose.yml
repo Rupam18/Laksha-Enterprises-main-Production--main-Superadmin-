@@ -1,0 +1,60 @@
+# Docker Compose for different environments
+
+version: '3.8'
+
+services:
+  # Development environment
+  frontend-dev:
+    build:
+      context: .
+      target: development
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - REACT_APP_ENVIRONMENT=development
+      - CHOKIDAR_USEPOLLING=true
+    profiles:
+      - dev
+
+  # Production environment
+  frontend-prod:
+    build:
+      context: .
+      target: production
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+      - REACT_APP_ENVIRONMENT=production
+    restart: unless-stopped
+    profiles:
+      - prod
+
+  # Staging environment
+  frontend-staging:
+    build:
+      context: .
+      target: production
+    ports:
+      - "8080:80"
+    environment:
+      - NODE_ENV=production
+      - REACT_APP_ENVIRONMENT=staging
+    restart: unless-stopped
+    profiles:
+      - staging
+
+  # Bundle analyzer service
+  analyzer:
+    build:
+      context: .
+      target: builder
+    command: npm run optimize:report
+    volumes:
+      - ./analysis:/app/analysis
+    profiles:
+      - analyze

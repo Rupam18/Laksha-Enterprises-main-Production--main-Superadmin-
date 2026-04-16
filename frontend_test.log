@@ -1,0 +1,10 @@
+
+> frontend@0.1.0 start
+> craco start
+
+Something is already running on port 3000.
+npm notice
+npm notice New major version of npm available! 10.9.2 -> 11.12.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.12.1
+npm notice To update run: npm install -g npm@11.12.1
+npm notice

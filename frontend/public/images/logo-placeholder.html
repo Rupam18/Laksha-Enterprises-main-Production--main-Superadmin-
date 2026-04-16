@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logo Placeholder Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .logo-container { 
+            display: inline-block; 
+            margin: 10px; 
+            text-align: center; 
+            border: 1px solid #ccc; 
+            padding: 10px; 
+            border-radius: 8px;
+        }
+        .logo { 
+            background: #601e00; 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            border-radius: 8px;
+        }
+        .square { width: 200px; height: 200px; }
+        .horizontal { width: 200px; height: 80px; }
+        .icon { width: 64px; height: 64px; }
+    </style>
+</head>
+<body>
+    <h1>Logo Placeholders</h1>
+    <p>Right-click and save these as PNG files:</p>
+    
+    <div class="logo-container">
+        <h3>Square Logo (logo-square.png)</h3>
+        <div class="logo square">PM</div>
+        <p>200x200px</p>
+    </div>
+    
+    <div class="logo-container">
+        <h3>Horizontal Logo (logo-horizontal.png)</h3>
+        <div class="logo horizontal">PoultryPro360</div>
+        <p>200x80px</p>
+    </div>
+    
+    <div class="logo-container">
+        <h3>Icon Logo (logo-icon.png)</h3>
+        <div class="logo icon">PM</div>
+        <p>64x64px</p>
+    </div>
+    
+    <p><strong>Instructions:</strong></p>
+    <ol>
+        <li>Right-click on each logo above</li>
+        <li>Select "Save image as..."</li>
+        <li>Save with the exact filenames shown</li>
+        <li>Place them in frontend/public/images/</li>
+    </ol>
+</body>
+</html>

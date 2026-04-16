@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Logo Files</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .logo-preview { 
+            display: inline-block; 
+            margin: 20px; 
+            text-align: center; 
+            border: 2px solid #e0e0e0; 
+            padding: 20px; 
+            border-radius: 10px;
+            background: white;
+        }
+        .logo { 
+            background: linear-gradient(135deg, #601e00, #8b4513); 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .square { width: 200px; height: 200px; font-size: 24px; }
+        .horizontal { width: 200px; height: 80px; font-size: 16px; }
+        .icon { width: 64px; height: 64px; font-size: 14px; }
+        .download-btn {
+            background: #601e00;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .download-btn:hover { background: #8b4513; }
+        .instructions { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #601e00; }
+        h1 { color: #601e00; text-align: center; }
+        h3 { color: #333; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Generate PoultryPro360 Logos</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">Click the buttons below to download placeholder logos for your application.</p>
+        
+        <div class="logo-preview">
+            <h3>Square Logo (Login Page)</h3>
+            <div class="logo square" id="square-logo">PM</div>
+            <br>
+            <button class="download-btn" onclick="downloadLogo('square-logo', 'logo-square.png', 200, 200)">📥 Download Square Logo</button>
+            <p><strong>File:</strong> logo-square.png<br><strong>Size:</strong> 200x200px<br><strong>Use:</strong> Login page</p>
+        </div>
+        
+        <div class="logo-preview">
+            <h3>Horizontal Logo (Dashboard & Sidebar)</h3>
+            <div class="logo horizontal" id="horizontal-logo">PoultryPro360</div>
+            <br>
+            <button class="download-btn" onclick="downloadLogo('horizontal-logo', 'logo-horizontal.png', 200, 80)">📥 Download Horizontal Logo</button>
+            <p><strong>File:</strong> logo-horizontal.png<br><strong>Size:</strong> 200x80px<br><strong>Use:</strong> Dashboard & expanded sidebar</p>
+        </div>
+        
+        <div class="logo-preview">
+            <h3>Icon Logo (Header & Collapsed Sidebar)</h3>
+            <div class="logo icon" id="icon-logo">PM</div>
+            <br>
+            <button class="download-btn" onclick="downloadLogo('icon-logo', 'logo-icon.png', 64, 64)">📥 Download Icon Logo</button>
+            <p><strong>File:</strong> logo-icon.png<br><strong>Size:</strong> 64x64px<br><strong>Use:</strong> Header & collapsed sidebar</p>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 Quick Setup Instructions:</h3>
+            <ol>
+                <li><strong>Download all three logos</strong> by clicking the buttons above</li>
+                <li><strong>Save them</strong> in: <code>frontend/public/images/</code></li>
+                <li><strong>Refresh your browser</strong> - the logos will appear immediately!</li>
+                <li><strong>Replace later</strong> with your actual logo files when ready</li>
+            </ol>
+            <p style="margin-top: 15px; padding: 10px; background: #e8f4fd; border-radius: 4px; color: #0066cc;">
+                <strong>💡 Tip:</strong> The logos will show as "PM" placeholders until you download and place the actual files.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function downloadLogo(elementId, filename, width, height) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = width;
+            canvas.height = height;
+            
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, '#601e00');
+            gradient.addColorStop(1, '#8b4513');
+            
+            // Fill background
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            // Add text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${width/8}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const text = elementId === 'horizontal-logo' ? 'PoultryPro360' : 'PM';
+            ctx.fillText(text, width/2, height/2);
+            
+            // Download
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+            
+            // Show success message
+            alert(`✅ ${filename} downloaded successfully!\n\nNext: Save it in frontend/public/images/`);
+        }
+    </script>
+</body>
+</html>

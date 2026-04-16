@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #4f46e5;
+  --secondary: #6366f1;
+  --accent: #f43f5e;
+  --background: #f8fafc;
+  --sidebar: #1e1b4b;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  @apply antialiased;
+}
+
+h1, h2, h3, h4, .font-outfit {
+  font-family: 'Outfit', sans-serif;
+}
+
+.glass-card {
+  @apply bg-white shadow-xl border border-white/20;
+  backdrop-filter: blur(12px);
+}
+
+.sidebar-gradient {
+  background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+}
+
+.stat-card-gradient {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+}
+
+.btn-primary {
+  @apply px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg active:scale-95;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Table Styling */
+table {
+  @apply w-full border-separate border-spacing-0;
+}
+
+th {
+  @apply px-6 py-4 bg-gray-50/50 text-left text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100;
+}
+
+td {
+  @apply px-6 py-4 text-sm text-gray-600 border-b border-gray-50;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  @apply bg-gray-50/30;
+}
